@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.blixtrade/blixtrade",
   "title": "Blix Trade Unified Crypto MCP Server",
-  "description": "Zero-API-key multi-chain crypto MCP server: 16-chain rug scanner, 7-chain EVM gas, 15+ chain DEX screener, wallet balances, Hyperliquid perps & 45+ Blix Trade tools.",
-  "version": "1.0.0",
+  "description": "Zero-key crypto MCP: 16-chain rug scanner, EVM gas, DEX screener, wallets & Hyperliquid perps.",
+  "version": "1.0.1",
   "websiteUrl": "https://blixtrade.github.io/",
   "repository": {
     "url": "https://github.com/blixtrade/blixtrade",
@@ -14,7 +14,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "blixtrade",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
