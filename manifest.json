@@ -1,0 +1,43 @@
+{
+  "manifest_version": "0.3",
+  "name": "blixtrade",
+  "display_name": "Blix Trade Unified Crypto MCP",
+  "version": "1.0.0",
+  "description": "Zero-API-key multi-chain crypto MCP server: rug scanner, EVM gas tracker, DEX screener, multi-chain wallet scanner, Hyperliquid perps & 45+ Blix Trade tools.",
+  "author": {
+    "name": "Blix Trade",
+    "url": "https://blixvip.com"
+  },
+  "homepage": "https://blixtrade.github.io",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/blixtrade/blixtrade"
+  },
+  "support": "https://github.com/blixtrade/blixtrade/issues",
+  "license": "MIT",
+  "keywords": [
+    "crypto",
+    "solana",
+    "ethereum",
+    "defi",
+    "hyperliquid",
+    "rug-pull",
+    "mcp"
+  ],
+  "server": {
+    "type": "node",
+    "entry_point": "bin/blixtrade.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/bin/blixtrade.js",
+        "mcp"
+      ]
+    }
+  },
+  "compatibility": {
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}

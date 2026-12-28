@@ -1,0 +1,61 @@
+{
+  "name": "blixtrade",
+  "version": "1.0.0",
+  "description": "All-in-one zero-dependency crypto CLI & unified MCP server: 16-chain rug scanner, 10-chain EVM gas tracker, DEX screener, multi-chain wallet scanner, Hyperliquid perps & 45+ Blix Trade OSS tools.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "bin": {
+    "blixtrade": "./bin/blixtrade.js",
+    "blix": "./bin/blixtrade.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "index.js",
+    "index.d.ts",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "start": "node bin/blixtrade.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "crypto",
+    "solana",
+    "ethereum",
+    "base",
+    "bnb",
+    "hyperliquid",
+    "rug-pull",
+    "honeypot",
+    "defi",
+    "memecoin",
+    "pumpfun",
+    "mcp",
+    "mcp-server",
+    "cli",
+    "zero-dependency",
+    "blixtrade"
+  ],
+  "author": "Blix Trade <https://blixvip.com>",
+  "license": "MIT",
+  "homepage": "https://blixtrade.github.io",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blixtrade/blixtrade.git"
+  },
+  "bugs": {
+    "url": "https://github.com/blixtrade/blixtrade/issues"
+  }
+}
