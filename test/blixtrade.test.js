@@ -89,6 +89,13 @@ test('getPerps parses Hyperliquid metaAndAssetCtxs and sorts by funding', async 
   assert.ok(rows[0].fundingAprPct > rows[1].fundingAprPct);
 });
 
+test('getPerps rejects an invalid sortBy without calling fetch', async () => {
+  let called = false;
+  const fetchImpl = async () => { called = true; throw new Error('fetch should not be called'); };
+  await assert.rejects(() => getPerps({ sortBy: 'invalid', fetchImpl }), /sortBy must be one of "volume", "funding", or "oi"/);
+  assert.equal(called, false);
+});
+
 test('MCP server handles initialize, tools/list, tools/call over stdio', async () => {
   const tools = buildMcpTools();
   const init = await handleJsonRpc({ jsonrpc: '2.0', id: 1, method: 'initialize' }, { tools });
