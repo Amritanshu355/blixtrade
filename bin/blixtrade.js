@@ -10,15 +10,16 @@ const HELP = `blixtrade — All-in-one zero-dependency crypto CLI & unified MCP 
 
 Usage:
   blixtrade rug <address> [--chain <name>] [--json]          Scan EVM or Solana token for rug/honeypot risks
-  blixtrade gas [chain] [--json]                             Live EIP-1559 gas across 7 EVM chains
-  blixtrade screen [query] [--chain <name>] [--min-liq <n>]  Screen trending/matching DEX pairs (15+ chains)
+  blixtrade gas [chain] [--json|--csv]                       Live EIP-1559 gas across 7 EVM chains
+  blixtrade screen [query] [--chain <name>] [--min-liq <n>] [--json|--csv]  Screen trending/matching DEX pairs (15+ chains)
   blixtrade wallet <address> [--chain <name>] [--json]       Check native balances across 7 EVM chains or Solana
-  blixtrade perps [symbol] [--sort volume|funding|oi]        Hyperliquid perp markets & annualized funding APR
-  blixtrade tools [query] [--category <cat>] [--mcp]         Search all 45+ Blix Trade open-source tools
+  blixtrade perps [symbol] [--sort volume|funding|oi] [--json|--csv]  Hyperliquid perp markets & annualized funding APR
+  blixtrade tools [query] [--category <cat>] [--mcp] [--json|--csv]  Search all 45+ Blix Trade open-source tools
   blixtrade mcp                                              Start zero-key unified MCP stdio server
 
 Options:
   --json                 Structured JSON output
+  --csv                  CSV output (gas, screen, perps, tools; cannot combine with --json)
   --limit <n>            Max rows for screen / perps
   --min-liq <usd>        Minimum liquidity filter for screen
   --category <name>      Filter tools by category (security, defi, perps, screener, wallet, mcp, sdk, pumpfun, analytics, alerts)
@@ -33,7 +34,7 @@ GitHub org: https://github.com/blixtrade
 
 export function parseArgs(argv) {
   const out = { _: [] };
-  const bools = new Set(['json', 'help', 'h', 'version', 'v', 'mcp', 'keyless']);
+  const bools = new Set(['json', 'csv', 'help', 'h', 'version', 'v', 'mcp', 'keyless']);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a.startsWith('--')) {
@@ -51,6 +52,14 @@ export function parseArgs(argv) {
     else out._.push(a);
   }
   return out;
+}
+
+export function toCsv(headers, rows) {
+  const esc = (v) => {
+    const text = String(v ?? '');
+    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  };
+  return [headers, ...rows].map((r) => r.map(esc).join(',')).join('\r\n');
 }
 
 function padTable(headers, rows) {
@@ -73,6 +82,8 @@ export async function run(argv, { fetchImpl = globalThis.fetch, log = console.lo
     return null;
   }
 
+  if (args.json && args.csv) throw new Error('Use either --json or --csv, not both.');
+
   if (cmd === 'mcp') {
     await mcpStarter({ serverInfo: { name: 'blixtrade', version: pkg.version }, fetchImpl });
     return null;
@@ -82,6 +93,10 @@ export async function run(argv, { fetchImpl = globalThis.fetch, log = console.lo
     const query = args._.slice(1).join(' ');
     const list = filterTools({ query, category: args.category, chain: args.chain, mcpOnly: Boolean(args.mcp), keylessOnly: Boolean(args.keyless) });
     if (args.json) log(JSON.stringify(list, null, 2));
+    else if (args.csv) log(toCsv(
+      ['TOOL', 'CATEGORY', 'MCP', 'KEY', 'DESCRIPTION'],
+      list.map((t) => [t.name, t.category, t.mcp ? 'yes' : '-', t.keyRequired ? 'free-key' : 'none', t.desc])
+    ));
     else if (!list.length) log('No matching tools found.');
     else {
       log(padTable(
@@ -110,6 +125,10 @@ export async function run(argv, { fetchImpl = globalThis.fetch, log = console.lo
   if (cmd === 'gas') {
     const rows = await getGas({ chain: args._[1] || args.chain, fetchImpl });
     if (args.json) log(JSON.stringify(rows, null, 2));
+    else if (args.csv) log(toCsv(
+      ['CHAIN', 'SYMBOL', 'GWEI', 'STATUS'],
+      rows.map((r) => [r.name, r.symbol, r.gwei != null ? r.gwei : '-', r.ok ? 'ok' : r.error])
+    ));
     else {
       log(padTable(
         ['CHAIN', 'SYMBOL', 'GWEI', 'STATUS'],
@@ -129,6 +148,10 @@ export async function run(argv, { fetchImpl = globalThis.fetch, log = console.lo
       fetchImpl,
     });
     if (args.json) log(JSON.stringify(rows, null, 2));
+    else if (args.csv) log(toCsv(
+      ['SYMBOL', 'CHAIN', 'PRICE', '24H VOL', 'LIQUIDITY', 'MCAP'],
+      rows.map((r) => [r.symbol, r.chain, r.priceUsd ?? '-', r.volume24hUsd ?? '-', r.liquidityUsd ?? '-', r.marketCapUsd ?? '-'])
+    ));
     else if (!rows.length) log('No matching token pairs found.');
     else {
       log(padTable(
@@ -162,6 +185,10 @@ export async function run(argv, { fetchImpl = globalThis.fetch, log = console.lo
       fetchImpl,
     });
     if (args.json) log(JSON.stringify(rows, null, 2));
+    else if (args.csv) log(toCsv(
+      ['SYMBOL', 'MARK', '24H %', '24H VOL', 'OPEN INT', 'FUNDING APR'],
+      rows.map((r) => [r.symbol, r.markPx ?? '-', r.change24hPct ?? '-', r.volume24hUsd ?? '-', r.openInterestUsd ?? '-', r.fundingAprPct ?? '-'])
+    ));
     else if (!rows.length) log('No matching Hyperliquid markets found.');
     else {
       log(padTable(

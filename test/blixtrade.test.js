@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable, Writable } from 'node:stream';
 import { TOOLS, filterTools, checkRug, getGas, screenTokens, checkWallet, getPerps, buildMcpTools, handleJsonRpc, startMcpServer } from '../index.js';
-import { run } from '../bin/blixtrade.js';
+import { run, toCsv } from '../bin/blixtrade.js';
 
 const mockRes = (body, ok = true, status = 200) => ({
   ok,
@@ -120,4 +120,28 @@ test('CLI tools --json and --version work offline', async () => {
   await run(['tools', '--mcp', '--json'], { log: (s) => out2.push(s) });
   const parsed = JSON.parse(out2.join(''));
   assert.ok(parsed.length >= 10);
+});
+
+test('toCsv escapes commas, quotes and newlines (RFC 4180)', () => {
+  assert.equal(
+    toCsv(['A', 'B'], [['x,y', 'say "hi"'], ['line1\nline2', null]]),
+    'A,B\r\n"x,y","say ""hi"""\r\n"line1\nline2",'
+  );
+});
+
+test('CLI tools --csv and gas --csv work offline', async () => {
+  const out = [];
+  await run(['tools', '--mcp', '--csv'], { log: (s) => out.push(s) });
+  const lines = out.join('\n').split('\r\n');
+  assert.equal(lines[0], 'TOOL,CATEGORY,MCP,KEY,DESCRIPTION');
+  assert.ok(lines.length > 10);
+
+  const fetchImpl = async () => mockRes({ jsonrpc: '2.0', id: 1, result: '0x3b9aca00' });
+  const gasOut = [];
+  await run(['gas', 'base', '--csv'], { fetchImpl, log: (s) => gasOut.push(s) });
+  assert.equal(gasOut[0], 'CHAIN,SYMBOL,GWEI,STATUS\r\nBase,ETH,1,ok');
+});
+
+test('CLI rejects --json together with --csv', async () => {
+  await assert.rejects(run(['tools', '--json', '--csv'], { log: () => {} }), /either --json or --csv/);
 });
